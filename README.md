@@ -14,7 +14,7 @@ Aggiorna automaticamente la cima di ogni pagina dei due documenti pubblicati di 
 
 1. `calendar/readings.json` è l'unica fonte di verità per le letture.
 2. Per la data di oggi (Europe/Rome) il programma sceglie il testo italiano o inglese. Le domeniche usano il messaggio automatico; le date mancanti usano il messaggio di fallback.
-   Nel blocco mostra `Oggi, DD-MM-YYYY` per l’italiano e `Today, MM-GG-YYYY` per l’inglese.
+   Nel blocco mostra `Oggi, D mese YYYY` per l’italiano e `Today, Month D, YYYY` per l’inglese.
 3. Per ogni pagina dei due documenti 2027 cerca un blocco che inizia con `**Oggi, ...**` o `**Today, ...**`:
    - Nessun blocco: inserisce il blocco in cima alla pagina.
    - Un blocco identico (tranne spazi iniziali/finali): salta.
