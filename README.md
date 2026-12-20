@@ -102,7 +102,7 @@ Il dry-run non crea, aggiorna o cancella blocchi. Il comando di scrittura crea p
 
 Il workflow `.github/workflows/daily-update.yml`:
 
-- viene controllato ogni ora con cron `0 * * * *` UTC e applica la modifica solo alle 00:00 Europe/Rome, adattandosi automaticamente all’ora legale;
+- viene avviato alle 22:05 e alle 23:05 UTC; la guardia `Europe/Rome` applica la modifica una sola volta al giorno, circa alle 00:05 locali, adattandosi automaticamente all’ora legale. L’avvio alcuni minuti dopo l’ora tonda riduce il rischio di ritardi o eventi cron persi su GitHub Actions;
 - può ricevere un input `date` in `YYYY-MM-DD`; se vuoto usa oggi in Europe/Rome;
 - gli avvii automatici aggiornano anche le date precedenti al 2027 con il messaggio di lettura mancante;
 - esegue i test, risolve la data, fa un dry-run, poi applica e verifica;
