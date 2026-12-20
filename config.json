@@ -1,0 +1,29 @@
+{
+  "apiBaseUrl": "https://connect.craft.do/links/HSxwRqd9uYO/api/v1",
+  "documents": {
+    "it": {
+      "id": "93D98053-D6CE-45F8-828C-CBF7CDE9A5F8",
+      "language": "it",
+      "title": "Benvenuti al nostro piano di lettura biblica per il 2027!"
+    },
+    "en": {
+      "id": "CBDB3256-506F-4DAF-A1D6-4BA85A407AF8",
+      "language": "en",
+      "title": "Welcome to our Bible reading plan for 2027!"
+    }
+  },
+  "block": {
+    "labelIt": "Oggi",
+    "labelEn": "Today"
+  },
+  "messages": {
+    "sunday": {
+      "it": "Ora è il tempo di adorare!",
+      "en": "Now is the time to worship!"
+    },
+    "missing": {
+      "it": "Nessuna lettura prevista per oggi.",
+      "en": "No reading scheduled for today."
+    }
+  }
+}

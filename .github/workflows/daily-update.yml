@@ -1,0 +1,79 @@
+name: Daily Bible reading update
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Date in YYYY-MM-DD (leave empty for today in Europe/Rome)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bible-reading-plans
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: Europe/Rome
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run tests
+        run: npm test
+
+      - name: Resolve date
+        id: date
+        run: |
+          if [ -n "${{ inputs.date }}" ]; then
+            date="${{ inputs.date }}"
+          else
+            date="$(node src/date-cli.js)"
+          fi
+          echo "date=$date" >> "$GITHUB_OUTPUT"
+          echo "hour=$(date +%H)" >> "$GITHUB_OUTPUT"
+
+      - name: Check midnight window
+        id: midnight
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ steps.date.outputs.hour }}" != "00" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Scheduled check outside midnight Europe/Rome; skipping."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Dry run
+        if: steps.midnight.outputs.skip != 'true'
+        env:
+          CRAFT_API_KEY: ${{ secrets.CRAFT_API_KEY }}
+        run: npm run craft:plan -- --date "${{ steps.date.outputs.date }}"
+
+      - name: Apply and verify
+        if: steps.midnight.outputs.skip != 'true'
+        env:
+          CRAFT_API_KEY: ${{ secrets.CRAFT_API_KEY }}
+        run: node src/craft/write-run.js --date "${{ steps.date.outputs.date }}" --apply --yes
+
+      - name: Upload backup
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: craft-backups-${{ steps.date.outputs.date }}
+          path: backups/
+          retention-days: 30
+          if-no-files-found: ignore
