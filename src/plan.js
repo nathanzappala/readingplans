@@ -44,13 +44,12 @@ export function buildDayPlan({ calendar, date, language, messages, label }) {
   const dateParts = new Intl.DateTimeFormat(language === 'it' ? 'it-IT' : 'en-US', {
     day: 'numeric',
     month: 'long',
-    year: 'numeric',
     timeZone: 'UTC'
   }).formatToParts(dateValue);
   const datePart = (type) => dateParts.find((part) => part.type === type)?.value;
   const formattedDate = language === 'it'
-    ? `${datePart('day')} ${datePart('month')} ${datePart('year')}`
-    : `${datePart('month')} ${datePart('day')}, ${datePart('year')}`;
+    ? `${datePart('day')} ${datePart('month')}`
+    : `${datePart('month')} ${datePart('day')}`;
   const markdown = `**${label}, ${formattedDate}**\n${text}`;
 
   return {
