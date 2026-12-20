@@ -155,7 +155,7 @@ export function createCraftClient({ apiKey, baseUrl, fetchImpl = fetch } = {}) {
 
       return request(`/blocks?${params.toString()}`, { method: 'GET' });
     },
-    async createBlock({ pageId, markdown, position = 'start' }) {
+    async createBlock({ pageId, markdown, textAlignment = null, position = 'start' }) {
       if (!pageId) throw new Error('createBlock requires a pageId');
       if (typeof markdown !== 'string') throw new Error('createBlock requires markdown');
 
@@ -163,12 +163,16 @@ export function createCraftClient({ apiKey, baseUrl, fetchImpl = fetch } = {}) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          blocks: [{ type: 'text', markdown }],
+          blocks: [{
+            type: 'text',
+            markdown,
+            ...(textAlignment ? { textAlignment } : {})
+          }],
           position: { position, pageId }
         })
       });
     },
-    async updateBlock({ id, markdown }) {
+    async updateBlock({ id, markdown, textAlignment = null }) {
       if (!id) throw new Error('updateBlock requires an id');
       if (typeof markdown !== 'string') throw new Error('updateBlock requires markdown');
 
@@ -176,7 +180,11 @@ export function createCraftClient({ apiKey, baseUrl, fetchImpl = fetch } = {}) {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          blocks: [{ id, markdown }]
+          blocks: [{
+            id,
+            markdown,
+            ...(textAlignment ? { textAlignment } : {})
+          }]
         })
       });
     },

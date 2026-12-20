@@ -67,7 +67,7 @@ export async function applyOperations(client, operations, { dryRun = false, conc
         }
 
         if (operation.action === 'deduplicate') {
-          await client.updateBlock({ id: operation.keepBlockId, markdown: operation.desired });
+          await client.updateBlock({ id: operation.keepBlockId, markdown: operation.desired, textAlignment: 'center' });
           const blockIds = [...operation.duplicateBlockIds, ...operation.cleanupBlockIds];
           if (blockIds.length > 0) {
             await client.deleteBlocks({ blockIds });
@@ -77,7 +77,7 @@ export async function applyOperations(client, operations, { dryRun = false, conc
         }
 
         if (operation.action === 'update') {
-          await client.updateBlock({ id: operation.blockId, markdown: operation.desired });
+          await client.updateBlock({ id: operation.blockId, markdown: operation.desired, textAlignment: 'center' });
           results.push({ ...operation, status: 'updated' });
           continue;
         }
@@ -85,7 +85,8 @@ export async function applyOperations(client, operations, { dryRun = false, conc
         if (operation.action === 'insert') {
           const response = await client.createBlock({
             pageId: operation.pageId,
-            markdown: operation.desired
+            markdown: operation.desired,
+            textAlignment: 'center'
           });
           const inserted = Array.isArray(response?.items) ? response.items : [];
           results.push({ ...operation, status: 'inserted', blockId: inserted[0]?.id ?? null });

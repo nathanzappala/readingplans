@@ -6,6 +6,11 @@ const LABEL_PREFIX = {
   en: '**Today — '
 };
 
+const LABEL_CURRENT_PREFIX = {
+  it: '**Oggi, ',
+  en: '**Today, '
+};
+
 function wrapInCallout(desired) {
   const lines = desired.markdown.split('\n');
   const header = lines.shift();
@@ -27,12 +32,15 @@ function normalizeMarkdown(value) {
 
 export function findMatchingBlocks(blocks, language) {
   const prefix = LABEL_PREFIX[language];
+  const currentPrefix = LABEL_CURRENT_PREFIX[language];
 
   return blocks.filter(
     (block) => block && typeof block.markdown === 'string'
       && (
         block.markdown.trim().startsWith(prefix)
+        || block.markdown.trim().startsWith(currentPrefix)
         || block.markdown.includes(`<highlight color="gradient-yellow">${prefix}`)
+        || block.markdown.includes(`<highlight color="gradient-yellow">${currentPrefix}`)
       )
   );
 }

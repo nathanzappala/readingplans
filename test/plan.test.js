@@ -32,7 +32,7 @@ test('buildDayPlan returns the Italian reading on a normal day', () => {
 
   assert.equal(plan.status, 'reading');
   assert.equal(plan.text, 'Salmi 1–2');
-  assert.equal(plan.markdown, '**Oggi — 2027-01-01**\nSalmi 1–2');
+  assert.equal(plan.markdown, '**Oggi, 01-01-2027**\nSalmi 1–2');
 });
 
 test('buildDayPlan returns the English reading on a normal day', () => {
@@ -46,6 +46,7 @@ test('buildDayPlan returns the English reading on a normal day', () => {
 
   assert.equal(plan.status, 'reading');
   assert.equal(plan.text, 'Psalms 1–2');
+  assert.equal(plan.markdown, '**Today, 01-01-2027**\nPsalms 1–2');
 });
 
 test('buildDayPlan overrides a Sunday with the Italian worship message', () => {

@@ -40,7 +40,11 @@ export function buildDayPlan({ calendar, date, language, messages, label }) {
     text = messages.missing[language];
   }
 
-  const markdown = `**${label} — ${date}**\n${text}`;
+  const [year, month, day] = date.split('-');
+  const formattedDate = language === 'it'
+    ? `${day}-${month}-${year}`
+    : `${month}-${day}-${year}`;
+  const markdown = `**${label}, ${formattedDate}**\n${text}`;
 
   return {
     date,

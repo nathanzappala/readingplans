@@ -53,12 +53,12 @@ function fakeClient() {
 
   return {
     calls,
-    async createBlock({ pageId, markdown }) {
-      calls.createBlock.push({ pageId, markdown });
+    async createBlock({ pageId, markdown, textAlignment }) {
+      calls.createBlock.push({ pageId, markdown, textAlignment });
       return { items: [{ id: `new-${calls.createBlock.length}` }] };
     },
-    async updateBlock({ id, markdown }) {
-      calls.updateBlock.push({ id, markdown });
+    async updateBlock({ id, markdown, textAlignment }) {
+      calls.updateBlock.push({ id, markdown, textAlignment });
       return { items: [{ id, markdown }] };
     },
     async deleteBlocks({ blockIds }) {
@@ -79,12 +79,13 @@ test('applyOperations inserts missing headers on every page', async () => {
   assert.equal(result.applied.length, 2);
   assert.equal(client.calls.createBlock.length, 2);
   assert.equal(client.calls.updateBlock.length, 0);
+  assert.ok(client.calls.createBlock.every((call) => call.textAlignment === 'center'));
 });
 
 test('applyOperations updates an existing header instead of inserting', async () => {
   const client = fakeClient();
   const tree = buildTree({
-    existing: [text('old', '**Oggi — 2027-01-01**\nOld reading')]
+    existing: [text('old', '**Oggi, 01-01-2027**\nOld reading')]
   });
   const operations = collectOperations([documentFor(tree)]);
 
@@ -96,13 +97,14 @@ test('applyOperations updates an existing header instead of inserting', async ()
   assert.equal(result.failed.length, 0);
   assert.equal(client.calls.updateBlock.length, 1);
   assert.equal(client.calls.updateBlock[0].id, 'old');
-  assert.match(client.calls.updateBlock[0].markdown, /\*\*Oggi — 2027-01-01\*\*/);
+  assert.match(client.calls.updateBlock[0].markdown, /\*\*Oggi, 01-01-2027\*\*/);
+  assert.equal(client.calls.updateBlock[0].textAlignment, 'center');
   assert.equal(client.calls.createBlock.length, 1);
 });
 
 test('applyOperations skips pages whose header is already correct', async () => {
   const client = fakeClient();
-  const desired = '<callout><highlight color="gradient-yellow">**Oggi — 2027-01-01**</highlight>\n<highlight color="gradient-yellow">Salmi 1–2</highlight></callout>';
+  const desired = '<callout><highlight color="gradient-yellow">**Oggi, 01-01-2027**</highlight>\n<highlight color="gradient-yellow">Salmi 1–2</highlight></callout>';
   const tree = buildTree({ existing: [text('correct', desired)] });
   const operations = collectOperations([documentFor(tree)]);
 
@@ -117,7 +119,7 @@ test('applyOperations skips pages whose header is already correct', async () => 
 });
 
 test('applyOperations skips matching callout blocks', async () => {
-  const desired = '<callout><highlight color="gradient-yellow">**Oggi — 2026-12-20**</highlight>\n<highlight color="gradient-yellow">Tempo di adorare!</highlight></callout>';
+  const desired = '<callout><highlight color="gradient-yellow">**Oggi, 20-12-2026**</highlight>\n<highlight color="gradient-yellow">Tempo di adorare!</highlight></callout>';
   const tree = buildTree({
     existing: [text('correct', desired)]
   });
@@ -138,7 +140,7 @@ test('applyOperations skips matching callout blocks', async () => {
 
 test('applyOperations skips pages that differ only by surrounding whitespace', async () => {
   const client = fakeClient();
-  const desired = '<callout><highlight color="gradient-yellow">**Oggi — 2027-01-01**</highlight>\n<highlight color="gradient-yellow">Salmi 1–2</highlight></callout>';
+  const desired = '<callout><highlight color="gradient-yellow">**Oggi, 01-01-2027**</highlight>\n<highlight color="gradient-yellow">Salmi 1–2</highlight></callout>';
   const tree = buildTree({ existing: [text('correct', `  ${desired}\n\n`)] });
   const operations = collectOperations([documentFor(tree)]);
 
@@ -156,8 +158,8 @@ test('applyOperations keeps one matching block and deletes duplicates', async ()
   const client = fakeClient();
   const tree = buildTree({
     existing: [
-      text('old', '**Oggi — 2026-12-20**\nOld message'),
-      text('duplicate', '**Oggi — 2026-12-20**\nDuplicate message')
+      text('old', '**Oggi, 20-12-2026**\nOld message'),
+      text('duplicate', '**Oggi, 20-12-2026**\nDuplicate message')
     ]
   });
   const calendar = parseCalendar(JSON.stringify([
@@ -190,7 +192,7 @@ test('applyOperations keeps one matching block and deletes duplicates', async ()
 
 test('applyOperations removes legacy plain worship duplicates', async () => {
   const client = fakeClient();
-  const desired = '<callout><highlight color="gradient-yellow">**Today — 2026-12-20**</highlight>\n<highlight color="gradient-yellow">Time to Worship!</highlight></callout>';
+  const desired = '<callout><highlight color="gradient-yellow">**Today, 12-20-2026**</highlight>\n<highlight color="gradient-yellow">Time to Worship!</highlight></callout>';
   const tree = buildTree({
     existing: [
       text('callout', desired),
@@ -235,7 +237,7 @@ test('applyOperations reports failed writes', async () => {
   };
 
   const tree = buildTree({
-    existing: [text('old', '**Oggi — 2027-01-01**\nOld reading')]
+    existing: [text('old', '**Oggi, 01-01-2027**\nOld reading')]
   });
   const operations = collectOperations([documentFor(tree)]);
   const result = await applyOperations(client, operations);
