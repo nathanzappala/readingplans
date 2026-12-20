@@ -60,6 +60,22 @@ export async function applyOperations(client, operations, { dryRun = false, conc
       }
 
       try {
+        if (operation.action === 'cleanup') {
+          await client.deleteBlocks({ blockIds: operation.cleanupBlockIds });
+          results.push({ ...operation, status: 'cleaned', blockId: null });
+          continue;
+        }
+
+        if (operation.action === 'deduplicate') {
+          await client.updateBlock({ id: operation.keepBlockId, markdown: operation.desired });
+          const blockIds = [...operation.duplicateBlockIds, ...operation.cleanupBlockIds];
+          if (blockIds.length > 0) {
+            await client.deleteBlocks({ blockIds });
+          }
+          results.push({ ...operation, status: 'deduplicated', blockId: operation.keepBlockId });
+          continue;
+        }
+
         if (operation.action === 'update') {
           await client.updateBlock({ id: operation.blockId, markdown: operation.desired });
           results.push({ ...operation, status: 'updated' });

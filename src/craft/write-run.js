@@ -202,6 +202,8 @@ async function main() {
   console.log(`  pages: ${summary.pages}`);
   console.log(`  insert: ${summary.insert}`);
   console.log(`  update: ${summary.update}`);
+  console.log(`  deduplicate: ${summary.deduplicate}`);
+  console.log(`  cleanup: ${summary.cleanup}`);
   console.log(`  skip: ${summary.skip}`);
   console.log(`  errors: ${summary['error-multiple-matches']}`);
   console.log('');
@@ -212,7 +214,12 @@ async function main() {
     return;
   }
 
-  if (summary.insert === 0 && summary.update === 0) {
+  if (
+    summary.insert === 0
+    && summary.update === 0
+    && summary.deduplicate === 0
+    && summary.cleanup === 0
+  ) {
     console.log('All pages already match the planned content. Nothing to do.');
     return;
   }
@@ -250,6 +257,10 @@ async function main() {
       console.log(`+ INSERT ${operation.pagePath} (block ${operation.blockId ?? 'unknown'})`);
     } else if (operation.status === 'updated') {
       console.log(`~ UPDATE ${operation.pagePath} (block ${operation.blockId})`);
+    } else if (operation.status === 'deduplicated') {
+      console.log(`- DEDUPLICATE ${operation.pagePath}`);
+    } else if (operation.status === 'cleaned') {
+      console.log(`- CLEANUP ${operation.pagePath}`);
     } else {
       console.error(`! ERROR ${operation.pagePath}: ${operation.error?.message ?? 'unknown error'}`);
     }

@@ -122,6 +122,8 @@ async function main() {
   console.log(`  pages: ${summary.pages}`);
   console.log(`  insert: ${summary.insert}`);
   console.log(`  update: ${summary.update}`);
+  console.log(`  deduplicate: ${summary.deduplicate}`);
+  console.log(`  cleanup: ${summary.cleanup}`);
   console.log(`  skip: ${summary.skip}`);
   console.log(`  errors: ${summary['error-multiple-matches']}`);
   console.log('');

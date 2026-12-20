@@ -18,8 +18,8 @@
   },
   "messages": {
     "sunday": {
-      "it": "Ora è il tempo di adorare!",
-      "en": "Now is the time to worship!"
+      "it": "Tempo di adorare!",
+      "en": "Time to Worship!"
     },
     "missing": {
       "it": "Nessuna lettura prevista per oggi.",

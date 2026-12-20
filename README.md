@@ -57,8 +57,8 @@ Esempio:
 
 Il calendario include tutte le 31 giornate di gennaio 2027, comprese le domeniche, che già contengono il messaggio di adorazione:
 
-- IT: `Ora è il tempo di adorare!`
-- EN: `Now is the time to worship!`
+- IT: `Tempo di adorare!`
+- EN: `Time to Worship!`
 
 Il sistema continua a sovrascrivere qualsiasi entrata domenicale con il messaggio automatico, quindi è possibile aggiungere o modificare una domenica senza cambiare il risultato.
 

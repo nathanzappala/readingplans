@@ -179,6 +179,17 @@ export function createCraftClient({ apiKey, baseUrl, fetchImpl = fetch } = {}) {
           blocks: [{ id, markdown }]
         })
       });
+    },
+    async deleteBlocks({ blockIds }) {
+      if (!Array.isArray(blockIds) || blockIds.length === 0) {
+        throw new Error('deleteBlocks requires at least one block id');
+      }
+
+      return request('/blocks', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ blockIds })
+      });
     }
   };
 }

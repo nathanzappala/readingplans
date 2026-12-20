@@ -5,8 +5,8 @@ import { buildDayPlan } from '../src/plan.js';
 
 const messages = {
   sunday: {
-    it: 'Ora è il tempo di adorare!',
-    en: 'Now is the time to worship!'
+    it: 'Tempo di adorare!',
+    en: 'Time to Worship!'
   },
   missing: {
     it: 'Nessuna lettura prevista per oggi.',
@@ -59,13 +59,13 @@ test('buildDayPlan overrides a Sunday with the Italian worship message', () => {
 
   assert.equal(plan.sunday, true);
   assert.equal(plan.status, 'sunday');
-  assert.equal(plan.text, 'Ora è il tempo di adorare!');
+  assert.equal(plan.text, 'Tempo di adorare!');
   assert.equal(plan.calendarEntry, null);
 });
 
 test('buildDayPlan overrides a Sunday even when the calendar contains an entry', () => {
   const withSunday = parseCalendar(JSON.stringify([
-    { date: '2027-01-03', it: 'Ora è il tempo di adorare!', en: 'Now is the time to worship!' }
+    { date: '2027-01-03', it: 'Tempo di adorare!', en: 'Time to Worship!' }
   ]));
 
   const plan = buildDayPlan({
@@ -77,7 +77,7 @@ test('buildDayPlan overrides a Sunday even when the calendar contains an entry',
   });
 
   assert.equal(plan.status, 'sunday');
-  assert.equal(plan.text, 'Ora è il tempo di adorare!');
+  assert.equal(plan.text, 'Tempo di adorare!');
   assert.ok(plan.calendarEntry);
 });
 
@@ -91,7 +91,7 @@ test('buildDayPlan returns the English worship message on a Sunday', () => {
   });
 
   assert.equal(plan.status, 'sunday');
-  assert.equal(plan.text, 'Now is the time to worship!');
+  assert.equal(plan.text, 'Time to Worship!');
 });
 
 test('buildDayPlan returns the Italian fallback for a missing date', () => {
