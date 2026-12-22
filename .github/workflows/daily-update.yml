@@ -2,7 +2,8 @@ name: Daily Bible reading update
 
 on:
   schedule:
-    - cron: '5 22,23 * * *'
+    - cron: '5 22 * * *'
+    - cron: '5 23 * * *'
   workflow_dispatch:
     inputs:
       date:
@@ -45,17 +46,31 @@ jobs:
             date="$(node src/date-cli.js)"
           fi
           echo "date=$date" >> "$GITHUB_OUTPUT"
-          echo "hour=$(date +%H)" >> "$GITHUB_OUTPUT"
 
       - name: Check midnight window
         id: midnight
+        env:
+          SCHEDULE_CRON: ${{ github.event.schedule }}
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ steps.date.outputs.hour }}" != "00" ]; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "Scheduled check outside midnight Europe/Rome; skipping."
-          else
-            echo "skip=false" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            case "$(date +%z)" in
+              +0200) expected_cron='5 22 * * *' ;;
+              +0100) expected_cron='5 23 * * *' ;;
+              *)
+                echo "Unsupported Europe/Rome UTC offset: $(date +%z)" >&2
+                exit 1
+                ;;
+            esac
+
+            if [ "$SCHEDULE_CRON" != "$expected_cron" ]; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              echo "Skipping the schedule for the other daylight-saving offset."
+              exit 0
+            fi
           fi
+
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "Proceeding with Europe/Rome date ${{ steps.date.outputs.date }}."
 
       - name: Dry run
         if: steps.midnight.outputs.skip != 'true'

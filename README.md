@@ -9,7 +9,7 @@ Sundays display “Tempo di adorare!” / “Time to Worship!” Missing calenda
 
 ## Automation
 
-GitHub Actions runs on hosted runners, so your computer does not need to be on. The schedule checks at 22:05 and 23:05 UTC and updates once at approximately 12:05 AM Europe/Rome, accounting for daylight saving time. GitHub may delay scheduled runs.
+GitHub Actions runs on hosted runners, so your computer does not need to be on. The schedule runs at 22:05 UTC during daylight saving time or 23:05 UTC during standard time, corresponding to approximately 12:05 AM Europe/Rome. If GitHub delays a scheduled run, it still updates the current Rome date instead of skipping it.
 
 The workflow runs tests, previews the changes, updates Craft, and verifies the result. It stores pre-update backups as workflow artifacts for 30 days.
 
