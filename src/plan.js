@@ -50,7 +50,10 @@ export function buildDayPlan({ calendar, date, language, messages, label }) {
   const formattedDate = language === 'it'
     ? `${datePart('day')} ${datePart('month')}`
     : `${datePart('month')} ${datePart('day')}`;
-  const markdown = `**${label}, ${formattedDate}**\n${text}`;
+  const intro = language === 'it' ? 'leggiamo:' : "we're reading:";
+  const markdown = sunday
+    ? `**${label}, ${formattedDate}:**\n${text}`
+    : `**${label}, ${formattedDate}, ${intro}**\n${text}`;
 
   return {
     date,

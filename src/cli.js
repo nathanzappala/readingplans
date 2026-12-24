@@ -141,7 +141,7 @@ async function main() {
       });
 
       if (plan.sunday && plan.calendarEntry) {
-        console.log(`Warning: ${date} is a Sunday. The calendar entry is ignored and the worship message is used.`);
+        console.log(`Note: ${date} is a Sunday. The calendar entry is ignored and the worship message is used.`);
         console.log('');
       }
 

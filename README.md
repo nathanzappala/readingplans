@@ -2,10 +2,10 @@
 
 Automatically updates the Italian and English Craft reading plan documents. Each page has one centered, yellow callout that the workflow updates in place:
 
-- Italian: `Oggi, 21 dicembre`
-- English: `Today, December 21`
+- Italian: `Oggi, 21 dicembre, leggiamo:`
+- English: `Today, December 21, we're reading:`
 
-Sundays display “Tempo di adorare!” / “Time to Worship!” Missing calendar entries display a fallback message.
+On Sundays, the callout shows `Oggi, DD mese: Tempo di adorare!` / `Today, Month DD: Time to Worship!`, regardless of calendar entries. Missing calendar entries display “Nessuna lettura prevista” / “No reading scheduled.”
 
 ## Automation
 
@@ -23,7 +23,7 @@ Add readings to `calendar/readings.json` using ISO dates and both language field
 ]
 ```
 
-Dates may be omitted; the fallback message is used until a reading is added. Sundays always use the worship message.
+Dates may be omitted; the fallback message is used until a reading is added. Sunday entries are ignored; Sundays always use the worship message.
 
 ## Setup
 

@@ -9,8 +9,8 @@ const messages = {
     en: 'Time to Worship!'
   },
   missing: {
-    it: 'Nessuna lettura prevista per oggi.',
-    en: 'No reading scheduled for today.'
+    it: 'Nessuna lettura prevista',
+    en: 'No reading scheduled'
   }
 };
 
@@ -32,7 +32,7 @@ test('buildDayPlan returns the Italian reading on a normal day', () => {
 
   assert.equal(plan.status, 'reading');
   assert.equal(plan.text, 'Salmi 1–2');
-  assert.equal(plan.markdown, '**Oggi, 1 gennaio**\nSalmi 1–2');
+  assert.equal(plan.markdown, '**Oggi, 1 gennaio, leggiamo:**\nSalmi 1–2');
 });
 
 test('buildDayPlan returns the English reading on a normal day', () => {
@@ -46,7 +46,7 @@ test('buildDayPlan returns the English reading on a normal day', () => {
 
   assert.equal(plan.status, 'reading');
   assert.equal(plan.text, 'Psalms 1–2');
-  assert.equal(plan.markdown, '**Today, January 1**\nPsalms 1–2');
+  assert.equal(plan.markdown, "**Today, January 1, we're reading:**\nPsalms 1–2");
 });
 
 test('buildDayPlan overrides a Sunday with the Italian worship message', () => {
@@ -62,11 +62,12 @@ test('buildDayPlan overrides a Sunday with the Italian worship message', () => {
   assert.equal(plan.status, 'sunday');
   assert.equal(plan.text, 'Tempo di adorare!');
   assert.equal(plan.calendarEntry, null);
+  assert.equal(plan.markdown, '**Oggi, 3 gennaio:**\nTempo di adorare!');
 });
 
-test('buildDayPlan overrides a Sunday even when the calendar contains an entry', () => {
+test('buildDayPlan always uses the worship message on Sunday, even when the calendar contains an entry', () => {
   const withSunday = parseCalendar(JSON.stringify([
-    { date: '2027-01-03', it: 'Tempo di adorare!', en: 'Time to Worship!' }
+    { date: '2027-01-03', it: 'Il Vangelo di Matteo', en: 'The Gospel of Matthew' }
   ]));
 
   const plan = buildDayPlan({
@@ -80,6 +81,7 @@ test('buildDayPlan overrides a Sunday even when the calendar contains an entry',
   assert.equal(plan.status, 'sunday');
   assert.equal(plan.text, 'Tempo di adorare!');
   assert.ok(plan.calendarEntry);
+  assert.equal(plan.markdown, '**Oggi, 3 gennaio:**\nTempo di adorare!');
 });
 
 test('buildDayPlan returns the English worship message on a Sunday', () => {
@@ -93,6 +95,7 @@ test('buildDayPlan returns the English worship message on a Sunday', () => {
 
   assert.equal(plan.status, 'sunday');
   assert.equal(plan.text, 'Time to Worship!');
+  assert.equal(plan.markdown, '**Today, January 3:**\nTime to Worship!');
 });
 
 test('buildDayPlan returns the Italian fallback for a missing date', () => {
@@ -105,8 +108,9 @@ test('buildDayPlan returns the Italian fallback for a missing date', () => {
   });
 
   assert.equal(plan.status, 'missing');
-  assert.equal(plan.text, 'Nessuna lettura prevista per oggi.');
+  assert.equal(plan.text, 'Nessuna lettura prevista');
   assert.equal(plan.calendarEntry, null);
+  assert.equal(plan.markdown, '**Oggi, 6 gennaio, leggiamo:**\nNessuna lettura prevista');
 });
 
 test('buildDayPlan returns the English fallback for a missing date', () => {
@@ -119,7 +123,8 @@ test('buildDayPlan returns the English fallback for a missing date', () => {
   });
 
   assert.equal(plan.status, 'missing');
-  assert.equal(plan.text, 'No reading scheduled for today.');
+  assert.equal(plan.text, 'No reading scheduled');
+  assert.equal(plan.markdown, "**Today, January 6, we're reading:**\nNo reading scheduled");
 });
 
 test('buildDayPlan rejects an invalid date or language', () => {

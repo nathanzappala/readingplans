@@ -14,8 +14,8 @@ const messages = {
     en: 'Time to Worship!'
   },
   missing: {
-    it: 'Nessuna lettura prevista per oggi.',
-    en: 'No reading scheduled for today.'
+    it: 'Nessuna lettura prevista',
+    en: 'No reading scheduled'
   }
 };
 
@@ -97,14 +97,14 @@ test('applyOperations updates an existing header instead of inserting', async ()
   assert.equal(result.failed.length, 0);
   assert.equal(client.calls.updateBlock.length, 1);
   assert.equal(client.calls.updateBlock[0].id, 'old');
-  assert.match(client.calls.updateBlock[0].markdown, /\*\*Oggi, 1 gennaio\*\*/);
+  assert.match(client.calls.updateBlock[0].markdown, /\*\*Oggi, 1 gennaio, leggiamo:\*\*/);
   assert.equal(client.calls.updateBlock[0].textAlignment, 'center');
   assert.equal(client.calls.createBlock.length, 1);
 });
 
 test('applyOperations skips pages whose header is already correct', async () => {
   const client = fakeClient();
-  const desired = '<callout><highlight color="gradient-yellow">**Oggi, 1 gennaio**</highlight>\n<highlight color="gradient-yellow">Salmi 1–2</highlight></callout>';
+  const desired = '<callout><highlight color="gradient-yellow">**Oggi, 1 gennaio, leggiamo:**</highlight>\n<highlight color="gradient-yellow">Salmi 1–2</highlight></callout>';
   const tree = buildTree({ existing: [text('correct', desired)] });
   const operations = collectOperations([documentFor(tree)]);
 
@@ -119,7 +119,7 @@ test('applyOperations skips pages whose header is already correct', async () => 
 });
 
 test('applyOperations skips matching callout blocks', async () => {
-  const desired = '<callout><highlight color="gradient-yellow">**Oggi, 20 dicembre**</highlight>\n<highlight color="gradient-yellow">Tempo di adorare!</highlight></callout>';
+  const desired = '<callout><highlight color="gradient-yellow">**Oggi, 20 dicembre:**</highlight>\n<highlight color="gradient-yellow">Tempo di adorare!</highlight></callout>';
   const tree = buildTree({
     existing: [text('correct', desired)]
   });
@@ -140,7 +140,7 @@ test('applyOperations skips matching callout blocks', async () => {
 
 test('applyOperations skips pages that differ only by surrounding whitespace', async () => {
   const client = fakeClient();
-  const desired = '<callout><highlight color="gradient-yellow">**Oggi, 1 gennaio**</highlight>\n<highlight color="gradient-yellow">Salmi 1–2</highlight></callout>';
+  const desired = '<callout><highlight color="gradient-yellow">**Oggi, 1 gennaio, leggiamo:**</highlight>\n<highlight color="gradient-yellow">Salmi 1–2</highlight></callout>';
   const tree = buildTree({ existing: [text('correct', `  ${desired}\n\n`)] });
   const operations = collectOperations([documentFor(tree)]);
 
@@ -174,7 +174,7 @@ test('applyOperations keeps one matching block and deletes duplicates', async ()
     date: '2026-12-20',
     messages: {
       sunday: { it: 'Tempo di adorare!', en: 'Time to Worship!' },
-      missing: { it: 'Nessuna lettura prevista per oggi.', en: 'No reading scheduled for today.' }
+      missing: { it: 'Nessuna lettura prevista', en: 'No reading scheduled' }
     },
     labels
   };
@@ -192,7 +192,7 @@ test('applyOperations keeps one matching block and deletes duplicates', async ()
 
 test('applyOperations removes legacy plain worship duplicates', async () => {
   const client = fakeClient();
-  const desired = '<callout><highlight color="gradient-yellow">**Today, December 20**</highlight>\n<highlight color="gradient-yellow">Time to Worship!</highlight></callout>';
+  const desired = '<callout><highlight color="gradient-yellow">**Today, December 20:**</highlight>\n<highlight color="gradient-yellow">Time to Worship!</highlight></callout>';
   const tree = buildTree({
     existing: [
       text('callout', desired),

@@ -22,8 +22,8 @@
       "en": "Time to Worship!"
     },
     "missing": {
-      "it": "Nessuna lettura prevista per oggi.",
-      "en": "No reading scheduled for today."
+      "it": "Nessuna lettura prevista",
+      "en": "No reading scheduled"
     }
   }
 }
