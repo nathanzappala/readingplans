@@ -1,6 +1,20 @@
 import { isSunday, isValidIsoDate } from './dates.js';
 
 const LANGUAGES = new Set(['it', 'en']);
+const INTRODUCTIONS = {
+  it: {
+    reading: 'leggiamo:',
+    review: 'ripasso:',
+    reflection: 'riflettiamo:',
+    sharing: null
+  },
+  en: {
+    reading: "we're reading:",
+    review: 'review:',
+    reflection: "let's reflect:",
+    sharing: null
+  }
+};
 
 export function buildDayPlan({ calendar, date, language, messages, label }) {
   if (!isValidIsoDate(date)) {
@@ -50,8 +64,8 @@ export function buildDayPlan({ calendar, date, language, messages, label }) {
   const formattedDate = language === 'it'
     ? `${datePart('day')} ${datePart('month')}`
     : `${datePart('month')} ${datePart('day')}`;
-  const intro = language === 'it' ? 'leggiamo:' : "we're reading:";
-  const markdown = sunday
+  const intro = INTRODUCTIONS[language][calendarEntry?.kind ?? 'reading'];
+  const markdown = sunday || intro === null
     ? `**${label}, ${formattedDate}:**\n${text}`
     : `**${label}, ${formattedDate}, ${intro}**\n${text}`;
 

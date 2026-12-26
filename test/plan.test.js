@@ -49,6 +49,49 @@ test('buildDayPlan returns the English reading on a normal day', () => {
   assert.equal(plan.markdown, "**Today, January 1, we're reading:**\nPsalms 1–2");
 });
 
+test('buildDayPlan uses activity-specific introductions on special days', () => {
+  const specialCalendar = parseCalendar(JSON.stringify([
+    { date: '2027-02-22', kind: 'review', it: 'Salmi', en: 'Psalms' },
+    { date: '2027-02-26', kind: 'reflection', it: 'Medita sul brano che più ti ha colpito', en: 'Meditate on the passage that stood out to you most' },
+    { date: '2027-02-27', kind: 'sharing', it: 'Condividi con il tuo compagno', en: 'Share with your reading partner' }
+  ]));
+  const cases = [
+    {
+      date: '2027-02-22',
+      it: '**Oggi, 22 febbraio, ripasso:**\nSalmi',
+      en: '**Today, February 22, review:**\nPsalms'
+    },
+    {
+      date: '2027-02-26',
+      it: '**Oggi, 26 febbraio, riflettiamo:**\nMedita sul brano che più ti ha colpito',
+      en: "**Today, February 26, let's reflect:**\nMeditate on the passage that stood out to you most"
+    },
+    {
+      date: '2027-02-27',
+      it: '**Oggi, 27 febbraio:**\nCondividi con il tuo compagno',
+      en: '**Today, February 27:**\nShare with your reading partner'
+    }
+  ];
+
+  for (const { date, it, en } of cases) {
+    assert.equal(buildDayPlan({
+      calendar: specialCalendar,
+      date,
+      language: 'it',
+      messages,
+      label: 'Oggi'
+    }).markdown, it);
+
+    assert.equal(buildDayPlan({
+      calendar: specialCalendar,
+      date,
+      language: 'en',
+      messages,
+      label: 'Today'
+    }).markdown, en);
+  }
+});
+
 test('buildDayPlan overrides a Sunday with the Italian worship message', () => {
   const plan = buildDayPlan({
     calendar,
@@ -67,7 +110,7 @@ test('buildDayPlan overrides a Sunday with the Italian worship message', () => {
 
 test('buildDayPlan always uses the worship message on Sunday, even when the calendar contains an entry', () => {
   const withSunday = parseCalendar(JSON.stringify([
-    { date: '2027-01-03', it: 'Il Vangelo di Matteo', en: 'The Gospel of Matthew' }
+    { date: '2027-01-03', kind: 'review', it: 'Il Vangelo di Matteo', en: 'The Gospel of Matthew' }
   ]));
 
   const plan = buildDayPlan({

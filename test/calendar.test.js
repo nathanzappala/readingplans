@@ -30,6 +30,25 @@ test('parseCalendar trims surrounding whitespace', () => {
   ]);
 });
 
+test('parseCalendar preserves a recognized special-day kind', () => {
+  const entries = parseCalendar(JSON.stringify([
+    { date: '2027-02-22', kind: 'review', it: 'Ripasso', en: 'Review' }
+  ]));
+
+  assert.deepEqual(entries, [
+    { date: '2027-02-22', kind: 'review', it: 'Ripasso', en: 'Review' }
+  ]);
+});
+
+test('parseCalendar rejects an unsupported special-day kind', () => {
+  assert.throws(
+    () => parseCalendar(JSON.stringify([
+      { date: '2027-02-22', kind: 'holiday', it: 'Festività', en: 'Holiday' }
+    ])),
+    /"kind" must be one of: review, reflection, sharing/
+  );
+});
+
 test('parseCalendar rejects invalid JSON', () => {
   assert.throws(() => parseCalendar('{'), CalendarValidationError);
 });

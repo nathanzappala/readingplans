@@ -25,6 +25,8 @@ Add readings to `calendar/readings.json` using ISO dates and both language field
 
 Dates may be omitted; the fallback message is used until a reading is added. Sunday entries are ignored; Sundays always use the worship message.
 
+Special non-Sunday calendar entries can set `kind` to `review`, `reflection`, or `sharing` to use an activity-specific heading. Review entries contain only the passages in their text; reflection entries give a meditation prompt; sharing entries keep the date-only heading. Ordinary entries do not need a `kind`.
+
 ## Setup
 
 1. Add the `CRAFT_API_KEY` repository secret in **Settings → Secrets and variables → Actions**. The key needs read and write access to both Craft documents.

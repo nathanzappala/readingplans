@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { isValidIsoDate } from './dates.js';
 
+const CALENDAR_KINDS = new Set(['review', 'reflection', 'sharing']);
+
 export class CalendarValidationError extends Error {
   constructor(errors) {
     super(`Calendar validation failed:\n- ${errors.join('\n- ')}`);
@@ -34,7 +36,7 @@ export function parseCalendar(source) {
       return;
     }
 
-    const { date, it, en } = entry;
+    const { date, it, en, kind } = entry;
 
     if (typeof date !== 'string' || !isValidIsoDate(date)) {
       const shown = typeof date === 'string' ? date : '(missing)';
@@ -49,6 +51,10 @@ export function parseCalendar(source) {
       errors.push(`${position}: "en" must be a non-empty string.`);
     }
 
+    if (kind !== undefined && !CALENDAR_KINDS.has(kind)) {
+      errors.push(`${position}: "kind" must be one of: ${[...CALENDAR_KINDS].join(', ')}.`);
+    }
+
     if (typeof date === 'string' && isValidIsoDate(date)) {
       if (seenDates.has(date)) {
         errors.push(`Duplicate date: ${date} (entries ${seenDates.get(date)} and ${index + 1}).`);
@@ -58,7 +64,12 @@ export function parseCalendar(source) {
     }
 
     if (typeof date === 'string' && isValidIsoDate(date) && typeof it === 'string' && typeof en === 'string') {
-      entries.push({ date, it: it.trim(), en: en.trim() });
+      entries.push({
+        date,
+        it: it.trim(),
+        en: en.trim(),
+        ...(kind === undefined ? {} : { kind })
+      });
     }
   });
 
